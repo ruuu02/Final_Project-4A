@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Guard Scheduling</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/public-header.css">
+    <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+    <% if (isPublicView) { %>
+    <%- include('partials/public-header') %>
+    <% } %>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="logo-text">
+                <h2>Class Guard</h2>
+                <p>Scheduling</p>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-section">
+                <div class="menu-label">Departments</div>
+                <div class="menu-item active" data-dept="css">
+                    <i class="fas fa-laptop-code"></i>
+                    <span>Computer Studies (ICE / CCS)</span>
+                </div>
+                <div class="menu-item" data-dept="cba">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Business Administration (CBA)</span>
+                </div>
+                <div class="menu-item" data-dept="cas">
+                    <i class="fas fa-flask"></i>
+                    <span>Arts and Sciences (CAS)</span>
+                </div>
+                <div class="menu-item" data-dept="cte">
+                    <i class="fas fa-book-reader"></i>
+                    <span>Teacher Education</span>
+                </div>
+                <div class="menu-item" data-dept="ccje">
+                    <i class="fas fa-gavel"></i>
+                    <span>Criminal Justice Education (CCJE)</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div class="header-left">
+                <h1><%= isPublicView ? 'Room Scheduling Viewer' : 'Admin Room Scheduling' %></h1>
+                <div class="breadcrumb">
+                    <span><%= isPublicView ? 'Public Access' : 'Admin Dashboard' %></span>
+                    <span>/</span>
+                    <span id="current-dept">Computer Studies (ICE / CCS)</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search room, section, or status...">
+                </div>
+                <% if (isAdmin && !isPublicView) { %>
+                <button class="admin-primary-btn" id="add-room-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Room
+                </button>
+                <% } %>
+                <% if (isAdmin) { %>
+                <div class="user-profile">
+                    <div class="user-avatar"><%= username ? username.charAt(0).toUpperCase() : 'U' %></div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem;"><%= username || 'User' %></div>
+                    </div>
+                    <div class="profile-dropdown">
+                        <a class="profile-dropdown-item" href="/admin/profile">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Profile</span>
+                        </a>
+                        <div class="profile-dropdown-item logout" id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Total Rooms</span>
+                    <div class="stat-icon">
+                        <i class="fas fa-door-closed"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-change">
+                    <i class="fas fa-building"></i>
+                    <span>In selected department</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Vacant Rooms</span>
+                    <div class="stat-icon">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="stat-vacant">0</div>
+                <div class="stat-change">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Available now</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Occupied Rooms</span>
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="stat-occupied">0</div>
+                <div class="stat-change">
+                    <i class="fas fa-clock"></i>
+                    <span>Class ongoing</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-title">Availability Rate</span>
+                    <div class="stat-icon">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                </div>
+                <div class="stat-value" id="stat-availability-rate">0%</div>
+                <div class="stat-change">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Vacant vs total rooms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="classroom-section">
+            <div class="section-header">
+                <h2 class="section-title">Rooms and Availability</h2>
+            </div>
+            <div class="classroom-grid-centered">
+                <div class="classroom-grid-large" id="classroom-grid">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="schedule-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <h3 id="schedule-modal-title">Room Schedule</h3>
+                    <% if (isAdmin && !isPublicView) { %>
+                    <div class="modal-subtitle">Click a cell to edit. Blank = Free.</div>
+                    <% } %>
+                </div>
+                <div class="modal-header-actions">
+                    <% if (isAdmin && !isPublicView) { %>
+                    <button class="modal-save" id="save-schedule">
+                        <i class="fas fa-save"></i>
+                        Save
+                    </button>
+                    <% } %>
+                    <button class="modal-close" id="close-schedule" aria-label="Close schedule">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="schedule-grid">
+                    <div class="schedule-header">
+                        <div>Time</div>
+                        <div>Monday</div>
+                        <div>Tuesday</div>
+                        <div>Wednesday</div>
+                        <div>Thursday</div>
+                        <div>Friday</div>
+                        <div>Saturday</div>
+                    </div>
+                    <div id="schedule-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (isAdmin && !isPublicView) { %>
+    <div class="modal" id="room-modal">
+        <div class="modal-content modal-content-sm">
+            <div class="modal-header">
+                <h3 id="room-modal-title">Add Room</h3>
+                <button class="modal-close" id="close-room" aria-label="Close room editor">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="room-form">
+                    <input type="hidden" id="room-id" value="">
+                    <div class="form-row">
+                        <label class="form-label" for="room-name">Room name</label>
+                        <input class="form-input" id="room-name" placeholder="e.g. ICE 101" required>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="room-section">Section</label>
+                        <input class="form-input" id="room-section" placeholder="e.g. ICE" value="N/A">
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="room-capacity">Capacity</label>
+                        <input class="form-input" id="room-capacity" type="number" min="1" step="1" value="40" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel" id="cancel-room">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="save-room">Save</button>
+                    </div>
+                    <div class="form-error" id="room-form-error" style="display:none;"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <% if (isAdmin) { %>
+    <div class="confirmation-modal" id="logout-modal">
+        <div class="confirmation-box">
+            <div class="confirmation-icon">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <h3 class="confirmation-title">Confirm Logout</h3>
+            <p class="confirmation-message">Are you sure you want to logout from your account?</p>
+            <div class="confirmation-actions">
+                <button class="btn btn-cancel" id="cancel-logout">Cancel</button>
+                <button class="btn btn-confirm" id="confirm-logout">Logout</button>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <script>
+        window.classGuardDashboard = {
+            isAdmin: <%= isAdmin ? 'true' : 'false' %>,
+            isPublicView: <%= isPublicView ? 'true' : 'false' %>
+        };
+    </script>
+    <script src="/dashboard.js"></script>
+</body>
+</html>

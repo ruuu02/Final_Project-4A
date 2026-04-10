@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Settings - Class Guard</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="/profile.css">
+</head>
+<body class="<%= theme === 'dark' ? 'dark-mode' : '' %>">
+    <div class="profile-container">
+        <div class="side-panel">
+            <div class="logo">
+                <span class="material-icons">school</span>
+                Class Guard
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="/admin/dashboard" class="nav-link">
+                            <span class="material-icons">dashboard</span>
+                            Back to Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <span class="material-icons">person</span>
+                            Profile
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <div class="header-title">
+                    <h1>Profile Settings</h1>
+                    <p>Manage your personal information and preferences</p>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <% if (success) { %>
+                    <div style="color:#166534; background:#dcfce7; padding:10px 14px; margin-bottom:16px; border-radius:10px;">
+                        <%= success %>
+                    </div>
+                <% } %>
+
+                <% if (error) { %>
+                    <div style="color:#b91c1c; background:#fee2e2; padding:10px 14px; margin-bottom:16px; border-radius:10px;">
+                        <%= error %>
+                    </div>
+                <% } %>
+
+                <form class="profile-form-shell" id="profileForm" action="/admin/profile" method="POST">
+                    <input type="hidden" name="profileImage" id="profileImageInput" value="<%= profileImage %>">
+
+                    <div class="profile-grid">
+                        <div class="profile-card picture-card">
+                            <div class="card-header">
+                                <span class="material-icons">photo</span>
+                                <h3>Profile Picture</h3>
+                            </div>
+                            <div class="profile-picture-container">
+                                <div class="profile-image-wrapper">
+                                    <img
+                                        src="<%= profileImage || 'https://images.unsplash.com/photo-1494790108755-2616b612b1ad?w=400&h=400&fit=crop&crop=face' %>"
+                                        alt="Profile Picture"
+                                        class="profile-picture"
+                                        id="profileImage">
+                                    <div class="image-overlay">
+                                        <button type="button" class="upload-btn" onclick="uploadImage()">
+                                            <span class="material-icons">edit</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                                <p class="upload-hint">Click the icon to upload a new picture</p>
+                            </div>
+                        </div>
+
+                        <div class="profile-card info-card">
+                            <div class="card-header">
+                                <span class="material-icons">person</span>
+                                <h3>Personal Information</h3>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-input" name="fullName" value="<%= username %>" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Email Address *</label>
+                                <input type="email" class="form-input" name="email" value="<%= email %>" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="tel" class="form-input" name="phone" value="<%= phone %>">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Department *</label>
+                                <select class="form-select" name="department" required>
+                                    <option value="CSS" <%= department === 'CSS' ? 'selected' : '' %>>Computer Studies</option>
+                                    <option value="CBA" <%= department === 'CBA' ? 'selected' : '' %>>Business Administration</option>
+                                    <option value="CAS" <%= department === 'CAS' ? 'selected' : '' %>>Arts and Sciences</option>
+                                    <option value="CTE" <%= department === 'CTE' ? 'selected' : '' %>>Teacher Education</option>
+                                    <option value="CCJE" <%= department === 'CCJE' ? 'selected' : '' %>>Criminal Justice Education</option>
+                                    <option value="Other" <%= department === 'Other' ? 'selected' : '' %>>Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Role</label>
+                                <input type="text" class="form-input" name="role" value="<%= role %>">
+                            </div>
+                        </div>
+
+                        <div class="profile-card preferences-card">
+                            <div class="card-header">
+                                <span class="material-icons">settings</span>
+                                <h3>Preferences</h3>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Display Language</label>
+                                <p class="form-hint">Choose your preferred display language</p>
+                                <select class="form-select" name="language">
+                                    <option value="en-US" <%= language === 'en-US' ? 'selected' : '' %>>English (US)</option>
+                                    <option value="en-UK" <%= language === 'en-UK' ? 'selected' : '' %>>English (UK)</option>
+                                    <option value="es" <%= language === 'es' ? 'selected' : '' %>>Spanish</option>
+                                    <option value="fr" <%= language === 'fr' ? 'selected' : '' %>>French</option>
+                                    <option value="de" <%= language === 'de' ? 'selected' : '' %>>German</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Theme</label>
+                                <div class="theme-options">
+                                    <label class="theme-option">
+                                        <input type="radio" name="theme" value="light" <%= theme !== 'dark' ? 'checked' : '' %>>
+                                        <span class="theme-preview light-theme">
+                                            <span class="theme-dot"></span>
+                                            Light Mode
+                                        </span>
+                                    </label>
+                                    <label class="theme-option">
+                                        <input type="radio" name="theme" value="dark" <%= theme === 'dark' ? 'checked' : '' %>>
+                                        <span class="theme-preview dark-theme">
+                                            <span class="theme-dot"></span>
+                                            Dark Mode
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Notifications</label>
+                                <div class="switch-group">
+                                    <label class="switch">
+                                        <input type="checkbox" name="emailNotifications" <%= emailNotifications ? 'checked' : '' %>>
+                                        <span class="slider"></span>
+                                        <span class="switch-label">Email Notifications</span>
+                                    </label>
+                                    <label class="switch">
+                                        <input type="checkbox" name="pushNotifications" <%= pushNotifications ? 'checked' : '' %>>
+                                        <span class="slider"></span>
+                                        <span class="switch-label">Push Notifications</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-secondary" onclick="cancelChanges()">
+                            <span class="material-icons">close</span>
+                            Cancel
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="saveProfile()">
+                            <span class="material-icons">save</span>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="successToast">
+        <span class="material-icons">check_circle</span>
+        <span class="toast-message">Profile updated successfully!</span>
+    </div>
+
+    <script src="/profile.js"></script>
+</body>
+</html>

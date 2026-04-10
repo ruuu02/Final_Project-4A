@@ -1,0 +1,9 @@
+[
+  {
+    "email": "admin@classguard.local",
+    "username": "ClassGuard Admin",
+    "password": "admin123",
+    "verified": true,
+    "isHardcoded": true
+  }
+]

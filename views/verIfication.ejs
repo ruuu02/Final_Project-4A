@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Account - Class Guard</title>
+  <link rel="stylesheet" href="/verification.css">
+</head>
+<body>
+  <div class="logo">Class Guard</div>
+
+  <div class="register-container">
+    <form action="/register" method="POST" id="verifyForm">
+      <div class="top-text">Verify Your Account</div>
+      <div class="subtitle">Check your email for the verification code</div>
+
+      <% if (success) { %>
+        <div class="info-box" id="infoBox">
+          <p><%= success %></p>
+        </div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="info-box" style="color:#b91c1c; background:#fee2e2;">
+          <p><%= error %></p>
+        </div>
+      <% } %>
+
+      <input type="hidden" name="username" value="<%= username %>">
+      <input type="hidden" name="email" value="<%= email %>">
+
+      <input type="text" name="code" placeholder="Verification Code" class="input-field" required>
+      <input type="password" name="password" placeholder="Create Password" class="input-field" required>
+      <input type="password" name="confirm_password" placeholder="Confirm Password" class="input-field" required>
+
+      <button type="submit" class="verify-btn">Complete Registration</button>
+
+      <div class="bottom-text">Didn't receive the code?</div>
+      <button type="submit" class="verify-btn" formaction="/resend-code" formmethod="POST">Resend Code</button>
+    </form>
+  </div>
+</body>
+</html>

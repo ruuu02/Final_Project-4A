@@ -1,0 +1,201 @@
+ * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d1b2e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(239, 68, 105, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      top: -200px;
+      right: -200px;
+      animation: pulse 8s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(239, 68, 105, 0.1) 0%, transparent 70%);
+      border-radius: 50%;
+      bottom: -150px;
+      left: -150px;
+      animation: pulse 6s ease-in-out infinite reverse;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .logo {
+      position: fixed;
+      top: 30px;
+      left: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .logo::before {
+      font-size: 28px;
+      filter: drop-shadow(0 2px 4px rgba(239, 68, 105, 0.3));
+    }
+
+    .register-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    #verifyForm {
+      background: rgba(30, 30, 30, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 50px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .top-text {
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+      text-align: center;
+      background: linear-gradient(135deg, #fff 0%, #ef4469 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 15px;
+      margin-bottom: 40px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .input-field:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #ef4469;
+      box-shadow: 0 0 0 3px rgba(239, 68, 105, 0.1);
+    }
+
+    .verify-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #ef4469 0%, #ff6b8a 100%);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      box-shadow: 0 4px 15px rgba(239, 68, 105, 0.3);
+    }
+
+    .verify-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(239, 68, 105, 0.4);
+    }
+
+    .verify-btn:active {
+      transform: translateY(0);
+    }
+
+    .bottom-text {
+      text-align: center;
+      margin-top: 30px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+
+    .bottom-text a {
+      color: #ef4469;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .bottom-text a:hover {
+      color: #ff6b8a;
+      text-decoration: underline;
+    }
+
+    .info-box {
+      background: rgba(239, 68, 105, 0.1);
+      border: 1px solid rgba(239, 68, 105, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .info-box p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .info-box .email-highlight {
+      color: #ef4469;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .logo {
+        top: 20px;
+        left: 20px;
+        font-size: 20px;
+      }
+
+      #verifyForm {
+        padding: 40px 30px;
+      }
+
+      .top-text {
+        font-size: 28px;
+      }
+    }

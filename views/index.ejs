@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= showAdminAccess ? 'Class Guard Admin Access' : 'Class Guard' %></title>
+    <link rel="stylesheet" href="/public-header.css">
+    <link rel="stylesheet" href="/index.css">
+</head>
+<body class="<%= showAdminAccess ? 'admin-entry-mode' : 'public-home-mode' %>">
+    <% if (!showAdminAccess) { %>
+    <%- include('partials/public-header') %>
+    <% } %>
+
+    <div class="main-container">
+        <div class="content-side">
+            <div class="dashboard-preview">
+                <div class="dashboard-card">
+                    <div class="dashboard-title">Classroom Scheduling and Availability System</div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="available-rooms-display">7</div>
+                            <div class="stat-label">Available Rooms</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Occupied Rooms</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="utilization-score">89%</div>
+                            <div class="stat-label">Schedule Utilization</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-placeholder">
+                        <canvas id="usageChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-section" id="features">
+                <h2 class="section-title">Smart Classroom Management Solutions</h2>
+                <p class="section-subtitle">ClassGuard integrates AI and IoT technologies to create optimal learning environments through real-time monitoring and automated insights.</p>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">People</div>
+                        <h3 class="feature-title">Smart Occupancy Detection</h3>
+                        <p class="feature-description">Real-time room availability tracking to optimize scheduling and prevent conflicts using motion sensors.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">Data</div>
+                        <h3 class="feature-title">Centralized Dashboard Analytics</h3>
+                        <p class="feature-description">Comprehensive data visualization with real-time alerts, trend analysis, and decision-making support for administrators.</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">Air</div>
+                        <h3 class="feature-title">Environmental Quality Assessment</h3>
+                        <p class="feature-description">Monitor classroom conditions to support better learning environments with noise level detection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-section" id="about">
+                <h2 class="section-title">About ClassGuard</h2>
+                <p class="section-subtitle">ClassGuard is an AI-powered image tracking system developed at City of Malabon University to enhance classroom management through intelligent environmental monitoring.</p>
+
+                <div class="mission-vision">
+                    <div class="mission">
+                        <h3 class="feature-title">Our Mission</h3>
+                        <p class="feature-description">To provide a simple and reliable room scheduling platform that helps students, faculty, and staff quickly find available classrooms and manage class timetables efficiently.</p>
+                    </div>
+                    <div class="vision">
+                        <h3 class="feature-title">Our Vision</h3>
+                        <p class="feature-description">To become the go-to campus scheduling solution that improves room utilization, reduces scheduling conflicts, and supports smoother day-to-day academic operations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <% if (showAdminAccess) { %>
+        <div class="login-side">
+            <form action="/login" method="POST" class="login-form" id="loginForm" style="<%= mode === 'register' ? 'display:none;' : '' %>">
+                <div class="top-text">Admin Access</div>
+                <div class="subtitle">Sign in to manage rooms and schedules</div>
+
+                <% if (mode !== 'register' && error) { %>
+                    <div class="info-box" style="display:block; color:#b91c1c; background:#fee2e2;">
+                        <p><%= error %></p>
+                    </div>
+                <% } %>
+
+                <% if (mode !== 'register' && success) { %>
+                    <div class="info-box" style="display:block; color:#166534; background:#dcfce7;">
+                        <p><%= success %></p>
+                    </div>
+                <% } %>
+
+                <input type="email" name="email" placeholder="Email" class="input-field" required>
+                <input type="password" name="password" placeholder="Password" class="input-field" required>
+                <button type="submit" class="login-btn">Login as Admin</button>
+
+                <div class="bottom-text">
+                    Need an admin account?
+                    <a href="#" id="showRegister">Register here</a>
+                </div>
+            </form>
+
+            <form action="/send-code" method="POST" class="login-form" id="registerForm" style="<%= mode === 'register' ? '' : 'display:none;' %>">
+                <div class="top-text">Create Admin Account</div>
+                <div class="subtitle">Register a new admin login for the management panel</div>
+
+                <% if (mode === 'register' && error) { %>
+                    <div class="info-box" style="display:block; color:#b91c1c; background:#fee2e2;">
+                        <p><%= error %></p>
+                    </div>
+                <% } %>
+
+                <% if (mode === 'register' && success) { %>
+                    <div class="info-box" style="display:block; color:#166534; background:#dcfce7;">
+                        <p><%= success %></p>
+                    </div>
+                <% } %>
+
+                <input type="text" name="username" placeholder="Full name" class="input-field" required>
+                <input type="email" name="email" placeholder="Email" class="input-field" required>
+
+                <button type="submit" class="login-btn">Send Verification Code</button>
+
+                <div class="bottom-text">
+                    Already have admin access?
+                    <a href="#" id="showLogin">Login here</a>
+                </div>
+            </form>
+        </div>
+        <% } %>
+    </div>
+
+    <% if (!showAdminAccess) { %>
+    <footer class="footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-left">
+                <div class="footer-contact">
+                    <div class="contact-item">
+                        <span class="contact-icon">Location</span>
+                        <div>
+                            <div class="contact-title">City of Malabon University</div>
+                            <div class="contact-subtitle">City of Malabon</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">Phone</span>
+                        <div class="contact-title">+63 2 123 4567</div>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">Email</span>
+                        <div class="contact-title">classguard@cmu.edu.ph</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <h3>About ClassGuard</h3>
+                <p class="footer-description">
+                    ClassGuard is a capstone project developed by BS Information Technology students at City of Malabon University.
+                    Our system uses AI and Internet of Things technologies to monitor classroom cleanliness, ambient temperature,
+                    and room availability for better educational environment management.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-icon">Fb</a>
+                    <a href="#" class="social-icon">Tw</a>
+                    <a href="#" class="social-icon">In</a>
+                    <a href="#" class="social-icon">Web</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <% } %>
+    <script src="/index.js"></script>
+</body>
+</html>
