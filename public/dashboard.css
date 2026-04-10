@@ -600,9 +600,59 @@ body {
 }
 
 .schedule-cell.occupied {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: #fff;
-    border-color: var(--primary);
+    background: linear-gradient(
+        135deg,
+        hsl(var(--schedule-hue, 215), 70%, 88%),
+        hsl(calc(var(--schedule-hue, 215) + 14), 70%, 82%)
+    );
+    color: #0f172a;
+    border-color: hsl(var(--schedule-hue, 215), 45%, 65%);
+}
+
+.schedule-grid {
+    position: relative;
+}
+
+.schedule-popover {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 5;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+    width: min(520px, calc(100% - 1rem));
+}
+
+.schedule-popover-title {
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.schedule-popover-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 0.5rem;
+}
+
+.schedule-popover-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+
+.schedule-popover-actions .btn {
+    width: auto;
+    padding: 0.55rem 0.8rem;
+}
+
+@media (max-width: 520px) {
+    .schedule-popover-fields {
+        grid-template-columns: 1fr;
+    }
 }
 
 .confirmation-modal {

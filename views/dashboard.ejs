@@ -168,7 +168,7 @@
                 <div class="modal-header-left">
                     <h3 id="schedule-modal-title">Room Schedule</h3>
                     <% if (isAdmin && !isPublicView) { %>
-                    <div class="modal-subtitle">Click a cell to edit. Blank = Free.</div>
+                    <div class="modal-subtitle">Click a cell to set a start and end time (fills the in-between). Blank = Free.</div>
                     <% } %>
                 </div>
                 <div class="modal-header-actions">
@@ -194,6 +194,22 @@
                         <div>Friday</div>
                         <div>Saturday</div>
                     </div>
+                    <% if (isAdmin && !isPublicView) { %>
+                    <div class="schedule-popover" id="schedule-popover" role="dialog" aria-label="Edit schedule range" style="display:none;">
+                        <div class="schedule-popover-title" id="schedule-popover-title">Edit</div>
+                        <div class="schedule-popover-fields">
+                            <select class="form-input" id="popover-start" aria-label="Start time"></select>
+                            <select class="form-input" id="popover-end" aria-label="End time"></select>
+                            <input class="form-input" id="popover-label" placeholder="Class/section (blank = Free)" aria-label="Class or section">
+                        </div>
+                        <div class="schedule-popover-actions">
+                            <button class="btn btn-primary" id="popover-apply" type="button">Apply</button>
+                            <button class="btn btn-cancel" id="popover-clear" type="button">Clear</button>
+                            <button class="btn btn-cancel" id="popover-close" type="button">Close</button>
+                        </div>
+                        <div class="form-error" id="schedule-popover-error" style="display:none;"></div>
+                    </div>
+                    <% } %>
                     <div id="schedule-content"></div>
                 </div>
             </div>

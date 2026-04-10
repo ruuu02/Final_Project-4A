@@ -13,6 +13,178 @@ let rooms = [];
 let scheduleDraft = null;
 let scheduleRoom = null;
 
+function computeScheduleHue(label) {
+    const value = String(label || "").trim().toLowerCase();
+    let hash = 0;
+    for (let i = 0; i < value.length; i++) {
+        hash = ((hash << 5) - hash) + value.charCodeAt(i);
+        hash |= 0;
+    }
+    // Spread nearby labels farther apart (e.g. "4a", "4b", "4c") while staying deterministic.
+    // Using a golden-angle multiplier avoids hues clustering when hashes differ by small amounts.
+    const unsigned = hash >>> 0;
+    return (unsigned * 137.508) % 360;
+}
+
+function applyScheduleCellDisplay(cell, label) {
+    if (!cell) return;
+    const normalized = label && String(label).trim() ? String(label).trim() : "Free";
+    cell.textContent = normalized;
+    if (normalized !== "Free") {
+        cell.classList.add("occupied");
+        cell.style.setProperty("--schedule-hue", String(computeScheduleHue(normalized)));
+    } else {
+        cell.classList.remove("occupied");
+        cell.style.removeProperty("--schedule-hue");
+    }
+}
+
+function parseTimeSlotToMinutes(slot) {
+    const match = String(slot || "").trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return null;
+    let hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const meridiem = match[3].toUpperCase();
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+    if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null;
+    if (meridiem === "AM") {
+        if (hours === 12) hours = 0;
+    } else {
+        if (hours !== 12) hours += 12;
+    }
+    return hours * 60 + minutes;
+}
+
+function formatMinutesToTimeSlot(totalMinutes) {
+    const minutes = ((totalMinutes % (24 * 60)) + (24 * 60)) % (24 * 60);
+    const hours24 = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    const meridiem = hours24 >= 12 ? "PM" : "AM";
+    const hours12 = (hours24 % 12) === 0 ? 12 : (hours24 % 12);
+    return `${hours12}:${String(mins).padStart(2, "0")} ${meridiem}`;
+}
+
+function getScheduleEndBoundaries() {
+    const last = TIME_SLOTS[TIME_SLOTS.length - 1];
+    const lastMinutes = parseTimeSlotToMinutes(last);
+    const extra = lastMinutes === null ? null : formatMinutesToTimeSlot(lastMinutes + 60);
+    return extra ? [...TIME_SLOTS, extra] : [...TIME_SLOTS];
+}
+
+function applyRangeToSchedule({ dayIndex, startSlot, endBoundary, label }) {
+    if (!scheduleDraft) return;
+    const startIndex = TIME_SLOTS.indexOf(startSlot);
+    const boundaries = getScheduleEndBoundaries();
+    const endIndex = boundaries.indexOf(endBoundary);
+    if (startIndex < 0 || endIndex < 0) throw new Error("Invalid time range.");
+    if (endIndex <= startIndex) throw new Error("End time must be after start time.");
+
+    const normalized = String(label || "").trim() || "Free";
+    const container = document.getElementById("schedule-content");
+
+    // Fill "in-between": [start, end) e.g. 7 to 10 fills 7,8,9
+    const lastSlotIndex = TIME_SLOTS.length - 1;
+    for (let i = startIndex; i <= Math.min(endIndex - 1, lastSlotIndex); i++) {
+        const slot = TIME_SLOTS[i];
+        if (!Array.isArray(scheduleDraft[slot])) scheduleDraft[slot] = Array(DAYS.length).fill("Free");
+        scheduleDraft[slot][dayIndex] = normalized;
+
+        const cell = container?.querySelector?.(`.schedule-cell[data-slot="${slot}"][data-day="${dayIndex}"]`);
+        applyScheduleCellDisplay(cell, normalized);
+    }
+}
+
+function hideSchedulePopover() {
+    if (!canManage) return;
+    const popover = document.getElementById("schedule-popover");
+    if (!popover) return;
+    popover.style.display = "none";
+    popover.removeAttribute("data-day-index");
+    showInlineError("schedule-popover-error", "");
+}
+
+function ensureSchedulePopoverOptions() {
+    if (!canManage) return;
+    const startSelect = document.getElementById("popover-start");
+    const endSelect = document.getElementById("popover-end");
+    if (!startSelect || !endSelect) return;
+
+    if (!startSelect.options.length) {
+        startSelect.innerHTML = TIME_SLOTS.map((slot) => `<option value="${slot}">${slot}</option>`).join("");
+    }
+
+    if (!endSelect.options.length) {
+        const boundaries = getScheduleEndBoundaries();
+        endSelect.innerHTML = boundaries.map((slot) => `<option value="${slot}">${slot}</option>`).join("");
+    }
+}
+
+function clampPopoverEndAfterStart() {
+    const startSelect = document.getElementById("popover-start");
+    const endSelect = document.getElementById("popover-end");
+    if (!startSelect || !endSelect) return;
+    const boundaries = getScheduleEndBoundaries();
+    const startIndex = TIME_SLOTS.indexOf(startSelect.value);
+    let endIndex = boundaries.indexOf(endSelect.value);
+    if (startIndex < 0 || endIndex < 0) return;
+    if (endIndex <= startIndex) {
+        endIndex = Math.min(startIndex + 1, boundaries.length - 1);
+        endSelect.value = boundaries[endIndex];
+    }
+}
+
+function openSchedulePopover({ dayIndex, slot, currentLabel, anchorEl }) {
+    if (!canManage) return;
+    ensureSchedulePopoverOptions();
+
+    const popover = document.getElementById("schedule-popover");
+    const title = document.getElementById("schedule-popover-title");
+    const startSelect = document.getElementById("popover-start");
+    const endSelect = document.getElementById("popover-end");
+    const labelInput = document.getElementById("popover-label");
+    const grid = document.querySelector(".schedule-grid");
+    if (!popover || !title || !startSelect || !endSelect || !labelInput || !grid) return;
+
+    popover.setAttribute("data-day-index", String(dayIndex));
+    title.textContent = `${DAYS[dayIndex]}`;
+
+    const startIndex = TIME_SLOTS.indexOf(slot);
+    const boundaries = getScheduleEndBoundaries();
+    const defaultEnd = boundaries[Math.min(startIndex + 1, boundaries.length - 1)];
+
+    startSelect.value = slot;
+    endSelect.value = defaultEnd;
+    labelInput.value = (String(currentLabel || "").trim() === "Free") ? "" : String(currentLabel || "").trim();
+    showInlineError("schedule-popover-error", "");
+
+    popover.style.display = "block";
+
+    // Position popover near the clicked cell, staying within the grid bounds.
+    const gridRect = grid.getBoundingClientRect();
+    const cellRect = anchorEl.getBoundingClientRect();
+    const padding = 8;
+    let left = (cellRect.left - gridRect.left);
+    let top = (cellRect.top - gridRect.top) + cellRect.height + 6;
+
+    const popRect = popover.getBoundingClientRect();
+    const maxLeft = grid.clientWidth - popRect.width - padding;
+    const maxTop = grid.clientHeight - popRect.height - padding;
+
+    left = Math.max(padding, Math.min(left, maxLeft));
+    top = Math.max(padding, Math.min(top, maxTop));
+
+    // If there's no space below, place it above the cell.
+    if (top >= maxTop && (cellRect.top - gridRect.top) > popRect.height + padding) {
+        top = Math.max(padding, (cellRect.top - gridRect.top) - popRect.height - 6);
+    }
+
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+
+    clampPopoverEndAfterStart();
+    labelInput.focus();
+}
+
 async function fetchJson(url, options = {}) {
     const response = await fetch(url, {
         headers: {
@@ -183,6 +355,7 @@ function showScheduleModal() {
 
 function hideScheduleModal() {
     document.getElementById("schedule-modal").classList.remove("active");
+    hideSchedulePopover();
     scheduleDraft = null;
     scheduleRoom = null;
     const title = document.getElementById("schedule-modal-title");
@@ -201,7 +374,8 @@ function renderSchedule(schedule) {
             const normalized = value && String(value).trim() ? String(value).trim() : "Free";
             const occupied = normalized !== "Free" ? "occupied" : "";
             const editable = canManage ? "editable" : "";
-            return `<div class="schedule-cell ${occupied} ${editable}" data-slot="${slot}" data-day="${dayIndex}">${normalized}</div>`;
+            const style = normalized !== "Free" ? ` style="--schedule-hue:${computeScheduleHue(normalized)}"` : "";
+            return `<div class="schedule-cell ${occupied} ${editable}" data-slot="${slot}" data-day="${dayIndex}"${style}>${normalized}</div>`;
         }).join("");
 
         return `
@@ -217,6 +391,7 @@ async function openSchedule(roomId) {
     const payload = await fetchJson(`/api/rooms/${roomId}/schedule`);
     scheduleRoom = payload.room;
     scheduleDraft = payload.schedule;
+    hideSchedulePopover();
     document.getElementById("schedule-modal-title").textContent = `${payload.room.name} Schedule`;
     renderSchedule(scheduleDraft);
     showScheduleModal();
@@ -381,6 +556,46 @@ function setupEventListeners() {
             }
         });
 
+        document.getElementById("schedule-popover")?.addEventListener("click", (e) => e.stopPropagation());
+        document.getElementById("popover-close")?.addEventListener("click", hideSchedulePopover);
+        document.getElementById("popover-start")?.addEventListener("change", clampPopoverEndAfterStart);
+        document.getElementById("popover-end")?.addEventListener("change", clampPopoverEndAfterStart);
+
+        document.getElementById("popover-apply")?.addEventListener("click", () => {
+            if (!scheduleDraft) return;
+            try {
+                showInlineError("schedule-popover-error", "");
+                const popover = document.getElementById("schedule-popover");
+                const dayIndex = Number(popover?.getAttribute("data-day-index"));
+                const startSlot = document.getElementById("popover-start")?.value;
+                const endBoundary = document.getElementById("popover-end")?.value;
+                const label = document.getElementById("popover-label")?.value || "";
+                if (!Number.isFinite(dayIndex)) throw new Error("Please pick a schedule cell first.");
+                if (!startSlot || !endBoundary) throw new Error("Please select start and end times.");
+                applyRangeToSchedule({ dayIndex, startSlot, endBoundary, label });
+                hideSchedulePopover();
+            } catch (error) {
+                showInlineError("schedule-popover-error", error.message);
+            }
+        });
+
+        document.getElementById("popover-clear")?.addEventListener("click", () => {
+            if (!scheduleDraft) return;
+            try {
+                showInlineError("schedule-popover-error", "");
+                const popover = document.getElementById("schedule-popover");
+                const dayIndex = Number(popover?.getAttribute("data-day-index"));
+                const startSlot = document.getElementById("popover-start")?.value;
+                const endBoundary = document.getElementById("popover-end")?.value;
+                if (!Number.isFinite(dayIndex)) throw new Error("Please pick a schedule cell first.");
+                if (!startSlot || !endBoundary) throw new Error("Please select start and end times.");
+                applyRangeToSchedule({ dayIndex, startSlot, endBoundary, label: "Free" });
+                hideSchedulePopover();
+            } catch (error) {
+                showInlineError("schedule-popover-error", error.message);
+            }
+        });
+
         document.getElementById("schedule-content")?.addEventListener("click", (e) => {
             const cell = e.target?.closest?.(".schedule-cell.editable");
             if (!cell || !scheduleDraft) return;
@@ -390,16 +605,7 @@ function setupEventListeners() {
             if (!slot || !Number.isFinite(day)) return;
 
             const current = (scheduleDraft[slot] || [])[day] || "Free";
-            const input = prompt(`Enter class/section for ${slot} (${DAYS[day]}):`, current === "Free" ? "" : current);
-            if (input === null) return;
-            const normalized = String(input || "").trim() || "Free";
-
-            if (!Array.isArray(scheduleDraft[slot])) scheduleDraft[slot] = Array(DAYS.length).fill("Free");
-            scheduleDraft[slot][day] = normalized;
-
-            cell.textContent = normalized;
-            if (normalized !== "Free") cell.classList.add("occupied");
-            else cell.classList.remove("occupied");
+            openSchedulePopover({ dayIndex: day, slot, currentLabel: current, anchorEl: cell });
         });
     }
 
